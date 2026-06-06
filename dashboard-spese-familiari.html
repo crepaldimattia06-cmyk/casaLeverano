@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f6b6f">
+  <title>Dashboard spese familiari</title>
+  <style>
+    :root {
+      --bg: #f4f7f7;
+      --surface: #ffffff;
+      --surface-soft: #eef6f5;
+      --ink: #16212b;
+      --muted: #667085;
+      --line: #d8e0e3;
+      --green: #21845b;
+      --green-soft: #e8f6ef;
+      --red: #d94848;
+      --red-soft: #fdecec;
+      --teal: #0f6b6f;
+      --blue: #2865a8;
+      --amber: #ad6b16;
+      --shadow: 0 14px 34px rgba(20, 32, 42, 0.08);
+      --radius: 8px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        linear-gradient(180deg, rgba(15, 107, 111, 0.11), rgba(15, 107, 111, 0) 300px),
+        var(--bg);
+      color: var(--ink);
+      letter-spacing: 0;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      letter-spacing: 0;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0 12px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 16px;
+    }
+
+    input[type="number"] {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    button {
+      min-height: 46px;
+      border: 0;
+      border-radius: var(--radius);
+      padding: 0 15px;
+      cursor: pointer;
+      background: var(--ink);
+      color: #ffffff;
+      font-weight: 800;
+      white-space: nowrap;
+      transition: transform 140ms ease, box-shadow 140ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(22, 33, 43, 0.16);
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid rgba(40, 101, 168, 0.26);
+      outline-offset: 2px;
+    }
+
+    button.secondary {
+      background: #eef2f4;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    button.success {
+      background: var(--green);
+    }
+
+    button.danger {
+      background: var(--red);
+    }
+
+    button.teal {
+      background: var(--teal);
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) 0 max(36px, env(safe-area-inset-bottom));
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      max-width: 780px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.02;
+    }
+
+    h2 {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    h3 {
+      font-size: 17px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+    }
+
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding-bottom: 18px;
+    }
+
+    .top-actions,
+    .section-title,
+    .section-actions,
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .top-actions,
+    .section-actions {
+      justify-content: flex-end;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+    }
+
+    label,
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .month-input {
+      min-width: 180px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: minmax(240px, 1.2fr) repeat(3, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric,
+    .tool,
+    .family-card,
+    .history-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      min-height: 112px;
+      padding: 16px;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+
+    .metric strong {
+      font-size: 26px;
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .money-entry {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .currency {
+      padding-bottom: 12px;
+      color: var(--muted);
+      font-weight: 850;
+    }
+
+    .tool {
+      padding: 16px;
+      margin-top: 16px;
+    }
+
+    .section-title {
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .family-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .family-card {
+      position: relative;
+      min-height: 208px;
+      overflow: hidden;
+      padding: 16px 14px 14px 20px;
+      display: grid;
+      align-content: space-between;
+      gap: 16px;
+    }
+
+    .status-strip {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 7px;
+      background: var(--red);
+    }
+
+    .family-card.confirmed .status-strip {
+      background: var(--green);
+    }
+
+    .family-card.pending {
+      background: linear-gradient(180deg, var(--red-soft), #ffffff 44%);
+    }
+
+    .family-card.confirmed {
+      background: linear-gradient(180deg, var(--green-soft), #ffffff 44%);
+    }
+
+    .family-head {
+      display: grid;
+      gap: 10px;
+    }
+
+    .status-pill,
+    .balance-pill {
+      width: fit-content;
+      max-width: 100%;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 850;
+      color: var(--red);
+      background: var(--red-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .family-card.confirmed .status-pill {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .due-label {
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 850;
+      text-transform: uppercase;
+    }
+
+    .due {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      overflow-wrap: anywhere;
+    }
+
+    .family-actions {
+      display: grid;
+      gap: 8px;
+    }
+
+    .name-panel {
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .name-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .details-form {
+      display: grid;
+      grid-template-columns: 150px 190px minmax(190px, 1fr) 150px auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .table-wrap {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 740px;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    td.amount,
+    th.amount {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 22px;
+      font-weight: 700;
+    }
+
+    .balance-pill {
+      color: var(--blue);
+      background: #e9f1fb;
+    }
+
+    .balance-pill.warning {
+      color: var(--amber);
+      background: #fff4df;
+    }
+
+    .delete-btn {
+      min-height: 38px;
+      padding: 0 11px;
+    }
+
+    .history-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    .history-row {
+      min-height: 92px;
+      padding: 12px;
+      text-align: left;
+      color: var(--ink);
+      display: grid;
+      gap: 8px;
+      background: #ffffff;
+    }
+
+    .history-row.active {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(15, 107, 111, 0.16), var(--shadow);
+    }
+
+    .history-row span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .history-row strong {
+      font-size: 18px;
+    }
+
+    @media (max-width: 1020px) {
+      .summary-grid,
+      .name-list {
+        grid-template-columns: 1fr;
+      }
+
+      .family-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .details-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .details-form .form-actions {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: max(16px, env(safe-area-inset-top));
+      }
+
+      .topbar,
+      .family-grid,
+      .details-form {
+        grid-template-columns: 1fr;
+      }
+
+      .top-actions,
+      .section-title,
+      .section-actions,
+      .form-actions {
+        align-items: stretch;
+      }
+
+      .top-actions > *,
+      .section-title > *,
+      .section-actions > *,
+      .form-actions > *,
+      button {
+        width: 100%;
+      }
+
+      h1 {
+        font-size: 30px;
+      }
+
+      .metric {
+        min-height: 96px;
+      }
+
+      .metric strong,
+      .due {
+        font-size: 24px;
+      }
+
+      .tool {
+        padding: 14px;
+      }
+
+      .family-card {
+        min-height: 190px;
+      }
+
+      .table-wrap {
+        border: 0;
+        background: transparent;
+        overflow: visible;
+      }
+
+      table,
+      thead,
+      tbody,
+      tr,
+      th,
+      td {
+        display: block;
+      }
+
+      table {
+        min-width: 0;
+      }
+
+      thead {
+        display: none;
+      }
+
+      tbody {
+        display: grid;
+        gap: 10px;
+      }
+
+      tr {
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: #ffffff;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      td {
+        min-height: 44px;
+        border-bottom: 1px solid var(--line);
+        display: grid;
+        grid-template-columns: 112px 1fr;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 12px;
+        overflow-wrap: anywhere;
+      }
+
+      td::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 850;
+        text-transform: uppercase;
+      }
+
+      td.amount {
+        text-align: left;
+      }
+
+      td:last-child {
+        border-bottom: 0;
+      }
+
+      .empty {
+        display: block;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: #ffffff;
+      }
+
+      .empty::before {
+        content: "";
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>Dashboard spese familiari</h1>
+        <p class="subtitle" id="monthTitle">Mese corrente</p>
+      </div>
+      <div class="top-actions">
+        <div class="field month-input">
+          <label for="monthPicker">Mese</label>
+          <input id="monthPicker" type="month">
+        </div>
+        <button class="secondary" id="exportCsv" type="button">Esporta CSV</button>
+      </div>
+    </header>
+
+    <section class="summary-grid" aria-label="Riepilogo mese">
+      <div class="metric">
+        <label for="monthTotal">Spesa del mese</label>
+        <div class="money-entry">
+          <input id="monthTotal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00">
+          <span class="currency">EUR</span>
+        </div>
+      </div>
+      <div class="metric">
+        <span class="label">Quota per famiglia</span>
+        <strong id="shareAmount">EUR 0,00</strong>
+      </div>
+      <div class="metric">
+        <span class="label">Conferme</span>
+        <strong id="confirmCount">0/4</strong>
+      </div>
+      <div class="metric">
+        <span class="label">Dettagli inseriti</span>
+        <strong id="detailsTotal">EUR 0,00</strong>
+        <span class="balance-pill" id="balanceNote">Allineato</span>
+      </div>
+    </section>
+
+    <section class="tool">
+      <div class="section-title">
+        <h2>Ripartizione famiglie</h2>
+        <div class="section-actions">
+          <button class="secondary" id="toggleNames" type="button" aria-expanded="false" aria-controls="namePanel">Modifica nomi</button>
+          <button class="secondary" id="resetConfirmations" type="button">Reset conferme</button>
+        </div>
+      </div>
+      <div class="family-grid" id="familyGrid"></div>
+
+      <div class="name-panel" id="namePanel" hidden>
+        <div class="section-title">
+          <h2>Nomi famiglie</h2>
+          <button class="secondary" id="closeNames" type="button">Chiudi</button>
+        </div>
+        <div class="name-list" id="nameEditor"></div>
+      </div>
+    </section>
+
+    <section class="tool expense-entry">
+      <div class="section-title">
+        <h2>Aggiungi dettaglio spesa</h2>
+      </div>
+      <form class="details-form" id="expenseForm">
+        <div class="field">
+          <label for="expenseDate">Data</label>
+          <input id="expenseDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="expenseCategory">Voce spesa</label>
+          <select id="expenseCategory">
+            <option>Elettricita</option>
+            <option>Gas</option>
+            <option>Internet</option>
+            <option>Acqua</option>
+            <option>Condominio</option>
+            <option>Riscaldamento</option>
+            <option>TARI</option>
+            <option>Altro</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="expenseDescription">Descrizione</label>
+          <input id="expenseDescription" type="text" maxlength="80" placeholder="Descrizione">
+        </div>
+        <div class="field">
+          <label for="expenseAmount">Importo</label>
+          <input id="expenseAmount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0.00" required>
+        </div>
+        <div class="form-actions">
+          <button class="success" type="submit">Aggiungi</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="tool details">
+      <div class="section-title">
+        <h2>Dettagli spese del mese</h2>
+        <button class="teal" id="useDetailsTotal" type="button">Usa somma dettagli</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Voce</th>
+              <th>Descrizione</th>
+              <th class="amount">Importo</th>
+              <th>Azione</th>
+            </tr>
+          </thead>
+          <tbody id="expenseBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="tool history">
+      <div class="section-title">
+        <h2>Mesi salvati</h2>
+      </div>
+      <div class="history-grid" id="monthHistory"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "family-expense-dashboard-v2";
+    const defaultFamilies = ["Famiglia 1", "Famiglia 2", "Famiglia 3", "Famiglia 4"];
+    const formatter = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+    const monthFormatter = new Intl.DateTimeFormat("it-IT", { month: "long", year: "numeric" });
+
+    const els = {
+      monthTitle: document.getElementById("monthTitle"),
+      monthPicker: document.getElementById("monthPicker"),
+      monthTotal: document.getElementById("monthTotal"),
+      shareAmount: document.getElementById("shareAmount"),
+      confirmCount: document.getElementById("confirmCount"),
+      detailsTotal: document.getElementById("detailsTotal"),
+      balanceNote: document.getElementById("balanceNote"),
+      familyGrid: document.getElementById("familyGrid"),
+      toggleNames: document.getElementById("toggleNames"),
+      closeNames: document.getElementById("closeNames"),
+      namePanel: document.getElementById("namePanel"),
+      nameEditor: document.getElementById("nameEditor"),
+      expenseForm: document.getElementById("expenseForm"),
+      expenseDate: document.getElementById("expenseDate"),
+      expenseCategory: document.getElementById("expenseCategory"),
+      expenseDescription: document.getElementById("expenseDescription"),
+      expenseAmount: document.getElementById("expenseAmount"),
+      expenseBody: document.getElementById("expenseBody"),
+      resetConfirmations: document.getElementById("resetConfirmations"),
+      useDetailsTotal: document.getElementById("useDetailsTotal"),
+      monthHistory: document.getElementById("monthHistory"),
+      exportCsv: document.getElementById("exportCsv")
+    };
+
+    let state = loadState();
+    let currentMonth = getCurrentMonthKey();
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function normalizeFamilies(families) {
+      return defaultFamilies.map((fallback, index) => {
+        const name = families[index];
+        return typeof name === "string" && name.trim() ? name.trim() : fallback;
+      });
+    }
+
+    function normalizeMonth(record) {
+      return {
+        total: Number(record && record.total) || 0,
+        confirmations: Array.isArray(record && record.confirmations)
+          ? defaultFamilies.map((_, index) => Boolean(record.confirmations[index]))
+          : [false, false, false, false],
+        confirmedAt: Array.isArray(record && record.confirmedAt)
+          ? defaultFamilies.map((_, index) => record.confirmedAt[index] || null)
+          : [null, null, null, null],
+        expenses: Array.isArray(record && record.expenses) ? record.expenses : []
+      };
+    }
+
+    function loadState() {
+      const legacyKeys = [STORAGE_KEY, "family-expense-dashboard-v1"];
+      for (const key of legacyKeys) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(key));
+          if (saved && Array.isArray(saved.families) && saved.months) {
+            const months = {};
+            Object.keys(saved.months).forEach((monthKey) => {
+              months[monthKey] = normalizeMonth(saved.months[monthKey]);
+            });
+            return { families: normalizeFamilies(saved.families), months };
+          }
+        } catch (error) {
+          console.warn("Dati salvati non validi", error);
+        }
+      }
+      return { families: [...defaultFamilies], months: {} };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (error) {
+        console.warn("Salvataggio locale non disponibile", error);
+      }
+    }
+
+    function ensureMonth(monthKey) {
+      if (!state.months[monthKey]) {
+        state.months[monthKey] = normalizeMonth({});
+      }
+      return state.months[monthKey];
+    }
+
+    function getRecord() {
+      return ensureMonth(currentMonth);
+    }
+
+    function getMonthDate(monthKey) {
+      const [year, month] = monthKey.split("-").map(Number);
+      return new Date(year, month - 1, 1);
+    }
+
+    function money(value) {
+      return formatter.format(Number(value) || 0);
+    }
+
+    function getDetailsSum(record) {
+      return record.expenses.reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    }
+
+    function setDefaultDate() {
+      const today = new Date();
+      const selected = getMonthDate(currentMonth);
+      const isCurrentMonth = selected.getFullYear() === today.getFullYear() && selected.getMonth() === today.getMonth();
+      const day = isCurrentMonth ? today.getDate() : 1;
+      els.expenseDate.value = `${currentMonth}-${String(day).padStart(2, "0")}`;
+    }
+
+    function render() {
+      const record = getRecord();
+      const total = Number(record.total) || 0;
+      const share = total / 4;
+      const detailsSum = getDetailsSum(record);
+      const confirmedCount = record.confirmations.filter(Boolean).length;
+
+      els.monthPicker.value = currentMonth;
+      els.monthTitle.textContent = monthFormatter.format(getMonthDate(currentMonth));
+      els.monthTotal.value = total ? total.toFixed(2) : "";
+      els.shareAmount.textContent = money(share);
+      els.confirmCount.textContent = `${confirmedCount}/4`;
+      els.detailsTotal.textContent = money(detailsSum);
+      renderBalance(total, detailsSum);
+      renderFamilies(record, share);
+      renderNameEditor();
+      renderExpenses(record);
+      renderHistory();
+      saveState();
+    }
+
+    function refreshCalculatedViews() {
+      const record = getRecord();
+      const total = Number(record.total) || 0;
+      const share = total / 4;
+      const detailsSum = getDetailsSum(record);
+      const confirmedCount = record.confirmations.filter(Boolean).length;
+
+      els.shareAmount.textContent = money(share);
+      els.confirmCount.textContent = `${confirmedCount}/4`;
+      els.detailsTotal.textContent = money(detailsSum);
+      renderBalance(total, detailsSum);
+      renderFamilies(record, share);
+      renderHistory();
+      saveState();
+    }
+
+    function renderBalance(total, detailsSum) {
+      const difference = total - detailsSum;
+      els.balanceNote.classList.toggle("warning", Math.abs(difference) >= 0.01);
+      if (Math.abs(difference) < 0.01) {
+        els.balanceNote.textContent = "Allineato";
+      } else if (difference > 0) {
+        els.balanceNote.textContent = `Differenza ${money(difference)}`;
+      } else {
+        els.balanceNote.textContent = `Extra ${money(Math.abs(difference))}`;
+      }
+    }
+
+    function renderFamilies(record, share) {
+      els.familyGrid.innerHTML = "";
+      state.families.forEach((family, index) => {
+        const confirmed = Boolean(record.confirmations[index]);
+        const confirmedText = record.confirmedAt[index]
+          ? new Date(record.confirmedAt[index]).toLocaleDateString("it-IT")
+          : "";
+        const article = document.createElement("article");
+        article.className = `family-card ${confirmed ? "confirmed" : "pending"}`;
+        article.innerHTML = `
+          <span class="status-strip" aria-hidden="true"></span>
+          <div class="family-head">
+            <h3>${escapeHtml(family)}</h3>
+            <span class="status-pill">${confirmed ? "Confermato" : "Da confermare"}${confirmedText ? ` - ${confirmedText}` : ""}</span>
+          </div>
+          <div>
+            <div class="due-label">Quota</div>
+            <strong class="due">${money(share)}</strong>
+          </div>
+          <div class="family-actions">
+            <button class="${confirmed ? "secondary" : "success"}" type="button" data-confirm="${index}">
+              ${confirmed ? "Annulla conferma" : "Conferma"}
+            </button>
+          </div>
+        `;
+        els.familyGrid.appendChild(article);
+      });
+    }
+
+    function renderNameEditor() {
+      els.nameEditor.innerHTML = "";
+      state.families.forEach((family, index) => {
+        const field = document.createElement("div");
+        field.className = "field";
+        field.innerHTML = `
+          <label for="familyName${index}">Famiglia ${index + 1}</label>
+          <input id="familyName${index}" type="text" maxlength="40" value="${escapeAttribute(family)}" data-family-name="${index}">
+        `;
+        els.nameEditor.appendChild(field);
+      });
+    }
+
+    function renderExpenses(record) {
+      els.expenseBody.innerHTML = "";
+      if (!record.expenses.length) {
+        els.expenseBody.innerHTML = '<tr><td class="empty" colspan="5">Nessun dettaglio inserito</td></tr>';
+        return;
+      }
+
+      const sortedExpenses = [...record.expenses].sort((a, b) => {
+        if (a.date === b.date) return b.id - a.id;
+        return a.date.localeCompare(b.date);
+      });
+
+      sortedExpenses.forEach((expense) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td data-label="Data">${formatDate(expense.date)}</td>
+          <td data-label="Voce">${escapeHtml(expense.category)}</td>
+          <td data-label="Descrizione">${escapeHtml(expense.description || "-")}</td>
+          <td data-label="Importo" class="amount">${money(expense.amount)}</td>
+          <td data-label="Azione"><button class="danger delete-btn" type="button" data-delete-expense="${expense.id}">Elimina</button></td>
+        `;
+        els.expenseBody.appendChild(row);
+      });
+    }
+
+    function renderHistory() {
+      const monthKeys = Object.keys(state.months).sort().reverse();
+      els.monthHistory.innerHTML = "";
+      monthKeys.forEach((monthKey) => {
+        const record = state.months[monthKey];
+        const confirmedCount = record.confirmations.filter(Boolean).length;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `history-row${monthKey === currentMonth ? " active" : ""}`;
+        button.dataset.month = monthKey;
+        button.innerHTML = `
+          <span>${monthFormatter.format(getMonthDate(monthKey))}</span>
+          <strong>${money(record.total)}</strong>
+          <span>${confirmedCount}/4 conferme</span>
+        `;
+        els.monthHistory.appendChild(button);
+      });
+    }
+
+    function formatDate(value) {
+      if (!value) return "-";
+      return new Date(`${value}T00:00:00`).toLocaleDateString("it-IT");
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function escapeAttribute(value) {
+      return escapeHtml(value).replaceAll("`", "&#096;");
+    }
+
+    function updateTotal(value, normalizeInput = true) {
+      const record = getRecord();
+      record.total = Math.max(0, Number(value) || 0);
+      if (normalizeInput) {
+        render();
+      } else {
+        refreshCalculatedViews();
+      }
+    }
+
+    function addExpense(event) {
+      event.preventDefault();
+      const record = getRecord();
+      const amount = Number(els.expenseAmount.value);
+      if (!amount || amount <= 0) return;
+
+      record.expenses.push({
+        id: Date.now(),
+        date: els.expenseDate.value || `${currentMonth}-01`,
+        category: els.expenseCategory.value,
+        description: els.expenseDescription.value.trim(),
+        amount
+      });
+
+      els.expenseDescription.value = "";
+      els.expenseAmount.value = "";
+      setDefaultDate();
+      render();
+    }
+
+    function exportCsv() {
+      const record = getRecord();
+      const share = (Number(record.total) || 0) / 4;
+      const familyLines = state.families.map((family, index) => [
+        currentMonth,
+        "Quota famiglia",
+        family,
+        share.toFixed(2),
+        record.confirmations[index] ? "Confermato" : "Da confermare"
+      ]);
+      const expenseLines = record.expenses.map((expense) => [
+        currentMonth,
+        expense.category,
+        expense.description || "",
+        Number(expense.amount).toFixed(2),
+        expense.date
+      ]);
+      const rows = [
+        ["Mese", "Tipo/Voce", "Nome/Descrizione", "Importo", "Stato/Data"],
+        ...familyLines,
+        ...expenseLines
+      ];
+      const csv = rows.map((row) => row.map(csvCell).join(";")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `spese-familiari-${currentMonth}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function csvCell(value) {
+      return `"${String(value).replaceAll('"', '""')}"`;
+    }
+
+    els.monthPicker.addEventListener("change", () => {
+      currentMonth = els.monthPicker.value || getCurrentMonthKey();
+      ensureMonth(currentMonth);
+      setDefaultDate();
+      render();
+    });
+
+    els.monthTotal.addEventListener("input", () => updateTotal(els.monthTotal.value, false));
+    els.monthTotal.addEventListener("change", () => updateTotal(els.monthTotal.value));
+    els.monthTotal.addEventListener("blur", () => updateTotal(els.monthTotal.value));
+    els.expenseForm.addEventListener("submit", addExpense);
+
+    els.resetConfirmations.addEventListener("click", () => {
+      const record = getRecord();
+      record.confirmations = [false, false, false, false];
+      record.confirmedAt = [null, null, null, null];
+      render();
+    });
+
+    els.toggleNames.addEventListener("click", () => {
+      const isHidden = els.namePanel.hasAttribute("hidden");
+      els.namePanel.toggleAttribute("hidden", !isHidden);
+      els.toggleNames.setAttribute("aria-expanded", String(isHidden));
+      els.toggleNames.textContent = isHidden ? "Nascondi nomi" : "Modifica nomi";
+    });
+
+    els.closeNames.addEventListener("click", () => {
+      els.namePanel.setAttribute("hidden", "");
+      els.toggleNames.setAttribute("aria-expanded", "false");
+      els.toggleNames.textContent = "Modifica nomi";
+    });
+
+    els.useDetailsTotal.addEventListener("click", () => {
+      const record = getRecord();
+      record.total = getDetailsSum(record);
+      render();
+    });
+
+    els.exportCsv.addEventListener("click", exportCsv);
+
+    document.addEventListener("click", (event) => {
+      const confirmButton = event.target.closest("[data-confirm]");
+      if (confirmButton) {
+        const index = Number(confirmButton.dataset.confirm);
+        const record = getRecord();
+        record.confirmations[index] = !record.confirmations[index];
+        record.confirmedAt[index] = record.confirmations[index] ? new Date().toISOString() : null;
+        render();
+        return;
+      }
+
+      const deleteButton = event.target.closest("[data-delete-expense]");
+      if (deleteButton) {
+        const id = Number(deleteButton.dataset.deleteExpense);
+        const record = getRecord();
+        record.expenses = record.expenses.filter((expense) => expense.id !== id);
+        render();
+        return;
+      }
+
+      const monthButton = event.target.closest("[data-month]");
+      if (monthButton) {
+        currentMonth = monthButton.dataset.month;
+        setDefaultDate();
+        render();
+      }
+    });
+
+    document.addEventListener("input", (event) => {
+      const input = event.target.closest("[data-family-name]");
+      if (!input) return;
+      const index = Number(input.dataset.familyName);
+      state.families[index] = input.value.trim() || defaultFamilies[index];
+      saveState();
+      renderFamilies(getRecord(), (Number(getRecord().total) || 0) / 4);
+      renderHistory();
+    });
+
+    ensureMonth(currentMonth);
+    setDefaultDate();
+    render();
+  </script>
+</body>
+</html>
